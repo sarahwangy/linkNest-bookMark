@@ -1,12 +1,14 @@
 "use client";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from "recharts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useRouter } from "next/navigation";
 
 interface AccountBarChartProps {
   data: { account: string; count: number; color: string }[];
 }
 
 export function AccountBarChart({ data }: AccountBarChartProps) {
+  const router = useRouter();
   return (
     <Card>
       <CardHeader>
@@ -21,7 +23,13 @@ export function AccountBarChart({ data }: AccountBarChartProps) {
               contentStyle={{ background: "#1e1b4b", border: "none", borderRadius: 8 }}
               labelStyle={{ color: "#e2e8f0" }}
             />
-            <Bar dataKey="count" radius={[4, 4, 0, 0]}>
+            <Bar
+              dataKey="count"
+              radius={[4, 4, 0, 0]}
+              cursor="pointer"
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              onClick={(d: any) => d?.account && router.push(`/bookmarks?account=${encodeURIComponent(d.account as string)}`)}
+            >
               {data.map((entry) => (
                 <Cell key={entry.account} fill={entry.color} />
               ))}

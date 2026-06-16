@@ -18,7 +18,7 @@ export const authConfig: NextAuthConfig = {
     authorized({ auth, request: { nextUrl } }) {
       const isLoggedIn = !!auth?.user;
       const PUBLIC_PATHS = ["/", "/login", "/demo"];
-      const PUBLIC_API = ["/api/auth", "/api/sync", "/api/health", "/api/inngest"];
+      const PUBLIC_API = ["/api/auth", "/api/sync", "/api/health", "/api/inngest", "/api/search"];
       const { pathname } = nextUrl;
 
       const isPublicPath = PUBLIC_PATHS.some((p) => pathname === p);

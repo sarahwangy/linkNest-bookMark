@@ -42,3 +42,7 @@ yarn-error.log*
 next-env.d.ts
 
 /lib/generated/prisma
+
+# docs — Medium articles and personal notes (not for public repo)
+docs/article-zh.md
+docs/article-en.md

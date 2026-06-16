@@ -1,7 +1,10 @@
-export default function Page() {
-  return (
-    <div className="text-muted-foreground text-sm">
-      Import — coming in Week 2
-    </div>
-  );
+import { auth } from "@/lib/auth";
+import { redirect } from "next/navigation";
+import { ImportClient } from "./ImportClient";
+
+export default async function ImportPage() {
+  const session = await auth();
+  if (!session?.user?.id) redirect("/login");
+
+  return <ImportClient />;
 }

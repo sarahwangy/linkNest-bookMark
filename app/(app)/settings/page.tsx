@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { CreateTokenForm } from "@/components/settings/create-token-form";
 import { TokenList } from "@/components/settings/token-list";
 import { AccountColorForm } from "@/components/settings/account-color-form";
+import { AIEnrichmentSection } from "./AIEnrichmentSection";
 import { redirect } from "next/navigation";
 
 export default async function SettingsPage() {
@@ -74,6 +75,9 @@ export default async function SettingsPage() {
         </div>
         <AccountColorForm accounts={accounts} />
       </section>
+
+      {/* AI Enrichment */}
+      <AIEnrichmentSection />
 
       {/* Extension Setup */}
       <section className="space-y-3">

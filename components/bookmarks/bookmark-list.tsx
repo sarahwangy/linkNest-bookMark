@@ -1,17 +1,20 @@
 import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Folder } from "lucide-react";
+import { TrackedLink } from "./TrackedLink";
 
 interface Bookmark {
   id: string;
   url: string;
   title: string;
+  folder: string | null;
   favicon: string | null;
   summary: string | null;
   aiTags: string[];
   aiCategory: string | null;
   isDead: boolean;
   addDate: Date;
+  clickCount: number;
   account: { label: string; color: string | null };
 }
 
@@ -52,15 +55,14 @@ export function BookmarkList({ bookmarks }: BookmarkListProps) {
 
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2">
-              <a
-                href={bm.url}
-                target="_blank"
-                rel="noopener noreferrer"
+              <TrackedLink
+                id={bm.id}
+                url={bm.url}
                 className="text-sm font-medium hover:text-primary truncate flex items-center gap-1"
               >
                 {bm.title}
                 <ExternalLink className="h-3 w-3 shrink-0 text-muted-foreground" />
-              </a>
+              </TrackedLink>
               {bm.isDead && (
                 <Badge variant="destructive" className="text-xs py-0 h-4">dead</Badge>
               )}
@@ -78,6 +80,12 @@ export function BookmarkList({ bookmarks }: BookmarkListProps) {
               >
                 {bm.account.label}
               </Badge>
+              {bm.folder && (
+                <span className="flex items-center gap-0.5 text-xs text-muted-foreground">
+                  <Folder className="h-3 w-3" />
+                  {bm.folder.split("/").filter(Boolean).join(" › ")}
+                </span>
+              )}
               {bm.aiCategory && (
                 <Badge variant="secondary" className="text-xs py-0 h-4">{bm.aiCategory}</Badge>
               )}

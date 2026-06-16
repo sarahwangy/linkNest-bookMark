@@ -4,6 +4,9 @@ import { CategoryPieChart } from "@/components/dashboard/category-pie-chart";
 import { GrowthAreaChart } from "@/components/dashboard/growth-area-chart";
 import { CalendarHeatmap } from "@/components/dashboard/calendar-heatmap";
 import { TagWordCloud } from "@/components/dashboard/tag-word-cloud";
+import { TopFolders } from "@/components/dashboard/top-folders";
+import { RecentBookmarks } from "@/components/dashboard/recent-bookmarks";
+import { MostVisited } from "@/components/dashboard/most-visited";
 import {
   MOCK_KPI,
   MOCK_ACCOUNT_DISTRIBUTION,
@@ -21,7 +24,7 @@ async function getDashboardData(userId: string) {
   const oneYearAgo = new Date(now);
   oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
 
-  const [totalBookmarks, addedThisMonth, deadLinks, accounts, categories, recentBookmarks] =
+  const [totalBookmarks, addedThisMonth, deadLinks, accounts, categories, recentBookmarks, allBookmarkDates, topRecentBookmarks, allFolders, mostVisitedBookmarks] =
     await Promise.all([
       db.bookmark.count({ where: { userId, deletedAt: null } }),
       db.bookmark.count({ where: { userId, deletedAt: null, addDate: { gte: startOfMonth } } }),
@@ -42,6 +45,31 @@ async function getDashboardData(userId: string) {
         select: { addDate: true, aiTags: true },
         orderBy: { addDate: "asc" },
       }),
+      // All bookmark dates for full heatmap coverage
+      db.bookmark.findMany({
+        where: { userId, deletedAt: null },
+        select: { addDate: true },
+        orderBy: { addDate: "asc" },
+      }),
+      // 8 most recently added bookmarks
+      db.bookmark.findMany({
+        where: { userId, deletedAt: null },
+        select: { id: true, url: true, title: true, favicon: true, addDate: true, folder: true, account: { select: { label: true } } },
+        orderBy: { addDate: "desc" },
+        take: 8,
+      }),
+      // Folder counts for top folders widget
+      db.bookmark.findMany({
+        where: { userId, deletedAt: null, folder: { not: null } },
+        select: { folder: true },
+      }),
+      // Most visited bookmarks
+      db.bookmark.findMany({
+        where: { userId, deletedAt: null, clickCount: { gt: 0 } },
+        orderBy: { clickCount: "desc" },
+        take: 8,
+        select: { id: true, url: true, title: true, favicon: true, clickCount: true, account: { select: { label: true } } },
+      }),
     ]);
 
   const monthCounts: Record<string, number> = {};
@@ -53,8 +81,9 @@ async function getDashboardData(userId: string) {
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([month, count]) => ({ month, count }));
 
+  // Use ALL bookmark dates for heatmap (not just last year)
   const calendarData: Record<string, number> = {};
-  for (const bm of recentBookmarks) {
+  for (const bm of allBookmarkDates) {
     const day = bm.addDate.toISOString().split("T")[0];
     calendarData[day] = (calendarData[day] ?? 0) + 1;
   }
@@ -69,6 +98,21 @@ async function getDashboardData(userId: string) {
     .sort(([, a], [, b]) => b - a)
     .slice(0, 50)
     .map(([text, value]) => ({ text, value }));
+
+  // Top folders — skip Chrome root names, aggregate by first meaningful segment
+  const CHROME_ROOTS = new Set(["Bookmarks bar", "Other Bookmarks", "Mobile Bookmarks", "Imported"]);
+  const folderCounts: Record<string, number> = {};
+  for (const { folder } of allFolders) {
+    if (!folder) continue;
+    const parts = folder.split("/").filter((p) => !CHROME_ROOTS.has(p) && p.trim());
+    if (parts.length === 0) continue;
+    const key = parts[0];
+    folderCounts[key] = (folderCounts[key] ?? 0) + 1;
+  }
+  const topFolderList = Object.entries(folderCounts)
+    .sort(([, a], [, b]) => b - a)
+    .slice(0, 8)
+    .map(([name, count]) => ({ name, count }));
 
   const COLORS = ["#7c3aed", "#2563eb", "#ea580c", "#16a34a", "#db2777"];
 
@@ -87,6 +131,9 @@ async function getDashboardData(userId: string) {
     growth,
     tags,
     calendarData,
+    topFolders: topFolderList,
+    recentBookmarks: topRecentBookmarks,
+    mostVisited: mostVisitedBookmarks,
   };
 }
 
@@ -99,6 +146,9 @@ export default async function DashboardPage() {
   let growth = MOCK_GROWTH;
   let tags = MOCK_TAGS;
   let calendarData = MOCK_CALENDAR_DATA;
+  let topFolders: { name: string; count: number }[] = [];
+  let recentBms: { id: string; url: string; title: string; favicon: string | null; addDate: Date; folder: string | null; account: { label: string } }[] = [];
+  let mostVisited: { id: string; url: string; title: string; favicon: string | null; clickCount: number; account: { label: string } }[] = [];
 
   if (session?.user?.id) {
     try {
@@ -114,6 +164,9 @@ export default async function DashboardPage() {
         calendarData = Object.keys(data.calendarData).length > 0
           ? data.calendarData
           : MOCK_CALENDAR_DATA;
+        topFolders = data.topFolders;
+        recentBms = data.recentBookmarks;
+        mostVisited = data.mostVisited;
       }
     } catch {
       // DB not connected yet — use mock data silently
@@ -129,12 +182,19 @@ export default async function DashboardPage() {
 
       <KpiCards {...kpi} />
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         <AccountBarChart data={accountDistribution} />
         <CategoryPieChart data={categoryDistribution} />
         <GrowthAreaChart data={growth} />
-        <CalendarHeatmap data={calendarData} />
+      </div>
+
+      <CalendarHeatmap data={calendarData} />
+
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <TopFolders data={topFolders} />
+        <RecentBookmarks bookmarks={recentBms} />
         <TagWordCloud words={tags} />
+        <MostVisited bookmarks={mostVisited} />
       </div>
     </div>
   );

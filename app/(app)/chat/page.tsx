@@ -1,7 +1,13 @@
-export default function Page() {
-  return (
-    <div className="text-muted-foreground text-sm">
-      AI Chat — coming in Week 2
-    </div>
-  );
+import { redirect } from "next/navigation";
+import { auth } from "@/lib/auth";
+import ChatClient from "./ChatClient";
+
+export default async function ChatPage() {
+  const session = await auth();
+
+  if (!session?.user?.id) {
+    redirect("/login");
+  }
+
+  return <ChatClient />;
 }

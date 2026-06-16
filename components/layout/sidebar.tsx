@@ -4,12 +4,16 @@ import { usePathname } from "next/navigation";
 import {
   LayoutDashboard, Bookmark, Search, MessageSquare,
   Tag, Calendar, AlertTriangle, GitMerge, Upload, Settings,
+  BookOpen, FolderOpen,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/bookmarks", label: "Bookmarks", icon: Bookmark },
+  { href: "/reading-list", label: "Reading List", icon: BookOpen },
+  { href: "/collections", label: "Collections", icon: FolderOpen },
   { href: "/search", label: "Search", icon: Search },
   { href: "/chat", label: "AI Chat", icon: MessageSquare },
   { href: "/tags", label: "Tags", icon: Tag },
@@ -48,6 +52,10 @@ export function Sidebar() {
           </Link>
         ))}
       </nav>
+      <div className="flex items-center justify-between px-4 py-3 border-t border-border">
+        <span className="text-xs text-muted-foreground">Theme</span>
+        <ThemeToggle />
+      </div>
     </aside>
   );
 }

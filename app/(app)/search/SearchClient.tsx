@@ -22,6 +22,7 @@ export default function SearchClient() {
   const [mode, setMode] = useState<"keyword" | "semantic">("keyword");
   const [results, setResults] = useState<SearchResult[]>([]);
   const [searched, setSearched] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const search = useCallback(
@@ -29,16 +30,29 @@ export default function SearchClient() {
       if (q.trim().length < 2) {
         setResults([]);
         setSearched(false);
+        setError(null);
         return;
       }
+      setError(null);
       startTransition(async () => {
-        const res = await fetch(
-          `/api/search?q=${encodeURIComponent(q)}&mode=${m}&limit=20`
-        );
-        if (!res.ok) return;
-        const data = (await res.json()) as { results: SearchResult[] };
-        setResults(data.results);
-        setSearched(true);
+        try {
+          const res = await fetch(
+            `/api/search?q=${encodeURIComponent(q)}&mode=${m}&limit=20`
+          );
+          if (res.status === 401) {
+            setError("Session expired — please refresh the page and log in again.");
+            return;
+          }
+          if (!res.ok) {
+            setError(`Search failed (${res.status})`);
+            return;
+          }
+          const data = (await res.json()) as { results: SearchResult[] };
+          setResults(data.results);
+          setSearched(true);
+        } catch {
+          setError("Network error — check your connection.");
+        }
       });
     },
     []
@@ -47,7 +61,12 @@ export default function SearchClient() {
   const handleInput = (e: React.ChangeEvent<HTMLInputElement>) => {
     const q = e.target.value;
     setQuery(q);
-    search(q, mode);
+    // Only auto-search for keyword mode; semantic mode is triggered on Enter to save API calls
+    if (mode === "keyword") search(q, mode);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") search(query, mode);
   };
 
   const handleMode = (m: "keyword" | "semantic") => {
@@ -66,6 +85,7 @@ export default function SearchClient() {
             placeholder="Search your bookmarks..."
             value={query}
             onChange={handleInput}
+            onKeyDown={handleKeyDown}
             className="w-full rounded-md border border-input bg-background pl-9 pr-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
             autoFocus
           />
@@ -74,6 +94,7 @@ export default function SearchClient() {
         {/* Mode toggle */}
         <div className="flex rounded-md border border-input overflow-hidden text-sm">
           <button
+            type="button"
             onClick={() => handleMode("keyword")}
             className={`flex items-center gap-1.5 px-3 py-2 transition-colors ${
               mode === "keyword"
@@ -85,6 +106,7 @@ export default function SearchClient() {
             Keyword
           </button>
           <button
+            type="button"
             onClick={() => handleMode("semantic")}
             className={`flex items-center gap-1.5 px-3 py-2 transition-colors ${
               mode === "semantic"
@@ -97,6 +119,10 @@ export default function SearchClient() {
           </button>
         </div>
       </div>
+
+      {error && (
+        <p className="text-sm text-destructive">{error}</p>
+      )}
 
       {/* Results */}
       {isPending && (
@@ -117,11 +143,11 @@ export default function SearchClient() {
                   alt=""
                   width={16}
                   height={16}
-                  className="mt-0.5 rounded-sm flex-shrink-0"
+                  className="mt-0.5 rounded-sm shrink-0"
                   unoptimized
                 />
               ) : (
-                <div className="mt-0.5 h-4 w-4 rounded-sm bg-muted flex-shrink-0" />
+                <div className="mt-0.5 h-4 w-4 rounded-sm bg-muted shrink-0" />
               )}
               <div className="flex-1 min-w-0">
                 <a
@@ -131,7 +157,7 @@ export default function SearchClient() {
                   className="text-sm font-medium hover:underline line-clamp-1 flex items-center gap-1"
                 >
                   {r.title}
-                  <ExternalLink className="h-3 w-3 flex-shrink-0 opacity-50" />
+                  <ExternalLink className="h-3 w-3 shrink-0 opacity-50" />
                 </a>
                 {r.ogDescription && (
                   <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">
@@ -149,10 +175,7 @@ export default function SearchClient() {
                       #{tag}
                     </span>
                   ))}
-                  <span
-                    className="text-xs px-1.5 py-0.5 rounded text-white"
-                    style={{ backgroundColor: r.account.color ?? "#6b7280" }}
-                  >
+                  <span className="text-xs px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
                     {r.account.label}
                   </span>
                   {r.similarity != null && (
