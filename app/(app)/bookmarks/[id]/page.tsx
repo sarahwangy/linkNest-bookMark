@@ -113,7 +113,7 @@ export default async function BookmarkDetailPage({ params }: Props) {
 
       <div className="flex flex-wrap gap-2">
         {bookmark.aiCategory && <Badge variant="secondary">{bookmark.aiCategory}</Badge>}
-        {bookmark.aiTags.filter(t => t !== "__read_later__").map(tag => (
+        {bookmark.aiTags.filter((t: string) => t !== "__read_later__").map((tag: string) => (
           <Badge key={tag} variant="outline" className="text-muted-foreground">{tag}</Badge>
         ))}
       </div>
