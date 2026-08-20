@@ -48,3 +48,7 @@ docs/article-zh.md
 docs/article-en.md
 .claude/
 .vscode/
+
+# python eval harness
+eval/.venv/
+eval/__pycache__/

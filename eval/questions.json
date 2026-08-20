@@ -1,0 +1,10 @@
+[
+  { "question": "find my bookmarks about docker", "expected_route": "cheap" },
+  { "question": "show me recent bookmarks I saved about AI", "expected_route": "cheap" },
+  { "question": "list my bookmarks tagged with react", "expected_route": "cheap" },
+  { "question": "what's my most recent bookmark about databases?", "expected_route": "cheap" },
+  { "question": "compare the different frontend frameworks I've bookmarked and explain the tradeoffs between them", "expected_route": "strong" },
+  { "question": "why did I save so many articles about Kubernetes, and can you summarize the common themes across them?", "expected_route": "strong" },
+  { "question": "analyze my bookmark collection and recommend which category I should read next based on what I've been saving", "expected_route": "strong" },
+  { "question": "what are the pros and cons of the AI tools I've bookmarked, and which one seems most useful for my workflow?", "expected_route": "strong" }
+]
