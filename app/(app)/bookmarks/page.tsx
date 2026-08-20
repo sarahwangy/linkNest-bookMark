@@ -92,7 +92,7 @@ export default async function BookmarksPage({ searchParams }: BookmarksPageProps
   ]);
 
   const topFolders = extractTopFolders(
-    allFolderRows.map((r) => r.folder!).filter(Boolean)
+    allFolderRows.map((r: { folder: string | null }) => r.folder!).filter(Boolean)
   );
   const sortedFolders = [...topFolders.entries()].sort((a, b) => b[1] - a[1]);
 
