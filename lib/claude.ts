@@ -1,4 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { logAiCall } from "@/lib/ai-logger";
+import { CHEAP_CHAT_MODEL } from "@/lib/model-router";
 
 function getClient(): Anthropic {
   return new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
@@ -36,11 +38,20 @@ Rules:
 - tags: 2-5 lowercase single-word or hyphenated descriptors
 - no explanation, no markdown, only JSON`;
 
+  const start = Date.now();
   try {
     const msg = await getClient().messages.create({
-      model: "claude-haiku-4-5-20251001",
+      model: CHEAP_CHAT_MODEL,
       max_tokens: 128,
       messages: [{ role: "user", content: prompt }],
+    });
+    void logAiCall({
+      provider: "anthropic",
+      model: CHEAP_CHAT_MODEL,
+      task: "classify",
+      inputTokens: msg.usage.input_tokens,
+      outputTokens: msg.usage.output_tokens,
+      latencyMs: Date.now() - start,
     });
     const text = msg.content[0].type === "text" ? msg.content[0].text.trim() : "";
     const parsed = JSON.parse(text) as { category: string; tags: string[] };
@@ -49,6 +60,15 @@ Rules:
       tags: Array.isArray(parsed.tags) ? parsed.tags.slice(0, 5) : [],
     };
   } catch {
+    void logAiCall({
+      provider: "anthropic",
+      model: CHEAP_CHAT_MODEL,
+      task: "classify",
+      inputTokens: 0,
+      outputTokens: 0,
+      latencyMs: Date.now() - start,
+      success: false,
+    });
     return { category: "Uncategorized", tags: [] };
   }
 }

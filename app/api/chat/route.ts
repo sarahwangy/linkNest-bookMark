@@ -6,6 +6,8 @@ import { auth } from "@/lib/auth";
 import { requireToken } from "@/lib/auth-server";
 import { db } from "@/lib/db";
 import { generateEmbedding } from "@/lib/openai";
+import { logAiCall } from "@/lib/ai-logger";
+import { routeChatModel, STRONG_CHAT_MODEL } from "@/lib/model-router";
 
 interface BookmarkResult {
   id: string;
@@ -154,10 +156,13 @@ Answer the user's question based on these bookmarks. When referencing a bookmark
     url: b.url,
   }));
 
-  // Stream the response
+  // Route to a cheap model for simple lookups, the stronger model for analytical asks
+  const { model: routedModel } = routeChatModel(message);
+  const callStart = Date.now();
+
   const client = new Anthropic();
   const stream = await client.messages.stream({
-    model: "claude-haiku-4-5-20251001",
+    model: routedModel,
     max_tokens: 1024,
     system: systemPrompt,
     messages: [{ role: "user", content: message }],
@@ -190,6 +195,18 @@ Answer the user's question based on these bookmarks. When referencing a bookmark
           );
         }
       }
+
+      const finalMessage = await stream.finalMessage();
+      void logAiCall({
+        userId,
+        provider: "anthropic",
+        model: routedModel,
+        task: "chat",
+        inputTokens: finalMessage.usage.input_tokens,
+        outputTokens: finalMessage.usage.output_tokens,
+        latencyMs: Date.now() - callStart,
+        baselineModel: routedModel !== STRONG_CHAT_MODEL ? STRONG_CHAT_MODEL : undefined,
+      });
 
       // Save assistant message to DB after streaming completes
       const citedIds = relevant.map((b) => b.id);

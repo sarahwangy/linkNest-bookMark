@@ -4,13 +4,14 @@ import { usePathname } from "next/navigation";
 import {
   LayoutDashboard, Bookmark, Search, MessageSquare,
   Tag, Calendar, AlertTriangle, GitMerge, Upload, Settings,
-  BookOpen, FolderOpen,
+  BookOpen, FolderOpen, Gauge,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/ai-usage", label: "AI Usage", icon: Gauge },
   { href: "/bookmarks", label: "Bookmarks", icon: Bookmark },
   { href: "/reading-list", label: "Reading List", icon: BookOpen },
   { href: "/collections", label: "Collections", icon: FolderOpen },
