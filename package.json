@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --port 3008",
+    "postinstall": "prisma generate",
     "build": "next build",
     "start": "next start",
     "test": "vitest run",
