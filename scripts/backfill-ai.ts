@@ -35,7 +35,8 @@ Respond with exactly:
       max_tokens: 128,
       messages: [{ role: "user", content: prompt }],
     });
-    const text = msg.content[0].type === "text" ? msg.content[0].text.trim() : "";
+    const rawText = msg.content[0].type === "text" ? msg.content[0].text.trim() : "";
+    const text = rawText.replace(/^```(?:json)?\s*/, "").replace(/\s*```$/, "").trim();
     const parsed = JSON.parse(text) as { category: string; tags: string[] };
     return {
       category: CATEGORIES.includes(parsed.category) ? parsed.category : "Uncategorized",

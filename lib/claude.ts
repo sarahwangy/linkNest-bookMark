@@ -53,7 +53,11 @@ Rules:
       outputTokens: msg.usage.output_tokens,
       latencyMs: Date.now() - start,
     });
-    const text = msg.content[0].type === "text" ? msg.content[0].text.trim() : "";
+    const rawText = msg.content[0].type === "text" ? msg.content[0].text.trim() : "";
+    // Claude sometimes wraps the JSON in a ```json ... ``` fence despite the
+    // prompt saying not to — strip it before parsing instead of silently
+    // falling back to Uncategorized on every fenced response.
+    const text = rawText.replace(/^```(?:json)?\s*/, "").replace(/\s*```$/, "").trim();
     const parsed = JSON.parse(text) as { category: string; tags: string[] };
     return {
       category: CATEGORIES.includes(parsed.category) ? parsed.category : "Uncategorized",
