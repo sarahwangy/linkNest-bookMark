@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="100%" role="img" aria-label="Linknest — an AI-organized home for the bookmarks you never look at again">
+  <title>Linknest — an AI-organized home for the bookmarks you never look at again</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0b0b12"/>
+      <stop offset="1" stop-color="#131320"/>
+    </linearGradient>
+    <linearGradient id="purple" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a78bfa"/>
+      <stop offset="1" stop-color="#7c3aed"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="0" y="0" width="1200" height="400" rx="16" fill="url(#bg)"/>
+
+  <!-- bookmark mark -->
+  <g transform="translate(56,52)">
+    <rect x="0" y="0" width="40" height="40" rx="10" fill="url(#purple)"/>
+    <path d="M13 10 h14 v22 l-7 -5 l-7 5 z" fill="#0b0b12"/>
+  </g>
+  <text x="108" y="80" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto" font-size="22" font-weight="600" fill="#e5e5ef">Linknest</text>
+
+  <text x="56" y="150" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto" font-size="20" fill="#8b8ba7" letter-spacing="2">AI-ORGANIZED BOOKMARK MANAGER</text>
+  <text x="56" y="200" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto" font-size="42" font-weight="700" fill="#f5f5fa">Every link you saved,</text>
+  <text x="56" y="248" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto" font-size="42" font-weight="700" fill="#f5f5fa">actually findable again.</text>
+
+  <text x="56" y="290" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto" font-size="18" fill="#a3a3bd">Import your bookmarks. Linknest auto-tags, dedupes, catches dead links,</text>
+  <text x="56" y="316" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto" font-size="18" fill="#a3a3bd">and lets you search by meaning — not just by title.</text>
+
+  <!-- real tag pills, matching the actual product's tag taxonomy -->
+  <g font-family="ui-sans-serif, system-ui" font-size="15" font-weight="600">
+    <g transform="translate(56,340)">
+      <rect width="58" height="30" rx="15" fill="#1c1c2b" stroke="#3a3a52"/>
+      <text x="29" y="20" text-anchor="middle" fill="#c4b5fd">#AI</text>
+    </g>
+    <g transform="translate(126,340)">
+      <rect width="150" height="30" rx="15" fill="#1c1c2b" stroke="#3a3a52"/>
+      <text x="75" y="20" text-anchor="middle" fill="#c4b5fd">#web development</text>
+    </g>
+    <g transform="translate(288,340)">
+      <rect width="150" height="30" rx="15" fill="#1c1c2b" stroke="#3a3a52"/>
+      <text x="75" y="20" text-anchor="middle" fill="#c4b5fd">#personal finance</text>
+    </g>
+    <g transform="translate(450,340)">
+      <rect width="90" height="30" rx="15" fill="#1c1c2b" stroke="#3a3a52"/>
+      <text x="45" y="20" text-anchor="middle" fill="#c4b5fd">#career</text>
+    </g>
+  </g>
+
+  <!-- real production numbers, right column -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+    <text x="1144" y="90" text-anchor="end" font-size="34" font-weight="700" fill="#f5f5fa">971</text>
+    <text x="1144" y="112" text-anchor="end" font-size="14" fill="#8b8ba7">bookmarks organized</text>
+
+    <text x="1144" y="168" text-anchor="end" font-size="34" font-weight="700" fill="#f5f5fa">74</text>
+    <text x="1144" y="190" text-anchor="end" font-size="14" fill="#8b8ba7">dead links caught</text>
+
+    <text x="1144" y="246" text-anchor="end" font-size="34" font-weight="700" fill="#a78bfa">37x</text>
+    <text x="1144" y="268" text-anchor="end" font-size="14" fill="#8b8ba7">faster self-hosted classifier</text>
+
+    <text x="1144" y="324" text-anchor="end" font-size="34" font-weight="700" fill="#f5f5fa">$0.0042</text>
+    <text x="1144" y="346" text-anchor="end" font-size="14" fill="#8b8ba7">saved per run by model routing</text>
+  </g>
+
+  <line x1="880" y1="52" x2="880" y2="348" stroke="#26263a" stroke-width="1"/>
+</svg>
