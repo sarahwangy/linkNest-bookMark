@@ -1,0 +1,10 @@
+{
+  "name": "ccar-classification-validation-lab",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.check.mjs",
+    "demo": "node demo.mjs"
+  },
+  "dependencies": { "zod": "4.1.12" }
+}
