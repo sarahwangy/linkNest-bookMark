@@ -1,6 +1,8 @@
 export const CHEAP_CHAT_MODEL = "claude-haiku-4-5-20251001";
 export const STRONG_CHAT_MODEL = "claude-sonnet-4-5-20250929";
 
+export type ChatModel = typeof CHEAP_CHAT_MODEL | typeof STRONG_CHAT_MODEL;
+
 const COMPLEX_SIGNALS = [
   /\bcompare\b/i,
   /\bwhy\b/i,
@@ -28,7 +30,7 @@ const MANY_QUESTIONS_THRESHOLD = 2;
  * and to the stronger model for multi-part or analytical requests. Heuristic,
  * not a classifier call — keeps routing itself free.
  */
-export function routeChatModel(message: string): { model: string; reason: string } {
+export function routeChatModel(message: string): { model: ChatModel; reason: string } {
   const trimmed = message.trim();
   const questionMarks = (trimmed.match(/\?/g) ?? []).length;
 

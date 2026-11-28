@@ -1,10 +1,6 @@
-import Anthropic from "@anthropic-ai/sdk";
+import { getBedrockClient, getBedrockModelId } from "@/lib/bedrock";
 import { logAiCall } from "@/lib/ai-logger";
 import { CHEAP_CHAT_MODEL } from "@/lib/model-router";
-
-function getClient(): Anthropic {
-  return new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
-}
 
 const CATEGORIES = [
   "Technology", "Science", "Business", "Finance", "Health", "Entertainment",
@@ -40,13 +36,13 @@ Rules:
 
   const start = Date.now();
   try {
-    const msg = await getClient().messages.create({
-      model: CHEAP_CHAT_MODEL,
+    const msg = await getBedrockClient().messages.create({
+      model: getBedrockModelId(CHEAP_CHAT_MODEL),
       max_tokens: 128,
       messages: [{ role: "user", content: prompt }],
     });
     void logAiCall({
-      provider: "anthropic",
+      provider: "bedrock",
       model: CHEAP_CHAT_MODEL,
       task: "classify",
       inputTokens: msg.usage.input_tokens,
@@ -65,7 +61,7 @@ Rules:
     };
   } catch {
     void logAiCall({
-      provider: "anthropic",
+      provider: "bedrock",
       model: CHEAP_CHAT_MODEL,
       task: "classify",
       inputTokens: 0,

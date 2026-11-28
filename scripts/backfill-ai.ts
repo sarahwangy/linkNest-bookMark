@@ -3,12 +3,12 @@ config({ path: ".env" });
 config({ path: ".env.local", override: true });
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@prisma/client";
-import Anthropic from "@anthropic-ai/sdk";
+import { getBedrockClient, getBedrockModelId } from "../lib/bedrock";
+import { CHEAP_CHAT_MODEL } from "../lib/model-router";
 import OpenAI from "openai";
 
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL! });
 const db = new PrismaClient({ adapter });
-const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
 const CATEGORIES = [
@@ -29,12 +29,12 @@ Categories: ${CATEGORIES.join(", ")}
 Respond with exactly:
 {"category": "<one of the categories above>", "tags": ["<tag1>", "<tag2>", "<tag3>"]}`;
 
+  const msg = await getBedrockClient().messages.create({
+    model: getBedrockModelId(CHEAP_CHAT_MODEL),
+    max_tokens: 128,
+    messages: [{ role: "user", content: prompt }],
+  });
   try {
-    const msg = await anthropic.messages.create({
-      model: "claude-haiku-4-5-20251001",
-      max_tokens: 128,
-      messages: [{ role: "user", content: prompt }],
-    });
     const rawText = msg.content[0].type === "text" ? msg.content[0].text.trim() : "";
     const text = rawText.replace(/^```(?:json)?\s*/, "").replace(/\s*```$/, "").trim();
     const parsed = JSON.parse(text) as { category: string; tags: string[] };
@@ -96,7 +96,11 @@ async function main() {
   }
 
   console.log("\nDone.");
-  await db.$disconnect();
 }
 
-main().catch(console.error);
+main()
+  .catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  })
+  .finally(() => db.$disconnect());

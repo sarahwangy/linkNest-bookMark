@@ -15,7 +15,7 @@ export function estimateCostUsd(model: string, inputTokens: number, outputTokens
 
 interface LogAiCallInput {
   userId?: string | null;
-  provider: "anthropic" | "openai";
+  provider: "anthropic" | "bedrock" | "openai";
   model: string;
   task: "classify" | "chat" | "embedding";
   inputTokens: number;

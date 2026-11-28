@@ -1,7 +1,7 @@
 export const runtime = "nodejs";
 
 import { NextRequest, NextResponse } from "next/server";
-import Anthropic from "@anthropic-ai/sdk";
+import { getBedrockClient, getBedrockModelId } from "@/lib/bedrock";
 import { auth } from "@/lib/auth";
 import { requireToken } from "@/lib/auth-server";
 import { db } from "@/lib/db";
@@ -160,13 +160,15 @@ Answer the user's question based on these bookmarks. When referencing a bookmark
   const { model: routedModel } = routeChatModel(message);
   const callStart = Date.now();
 
-  const client = new Anthropic();
-  const stream = await client.messages.stream({
-    model: routedModel,
-    max_tokens: 1024,
-    system: systemPrompt,
-    messages: [{ role: "user", content: message }],
-  });
+  const stream = getBedrockClient().messages.stream(
+    {
+      model: getBedrockModelId(routedModel),
+      max_tokens: 1024,
+      system: systemPrompt,
+      messages: [{ role: "user", content: message }],
+    },
+    { signal: req.signal },
+  );
 
   let fullText = "";
 
@@ -199,7 +201,7 @@ Answer the user's question based on these bookmarks. When referencing a bookmark
       const finalMessage = await stream.finalMessage();
       void logAiCall({
         userId,
-        provider: "anthropic",
+        provider: "bedrock",
         model: routedModel,
         task: "chat",
         inputTokens: finalMessage.usage.input_tokens,
